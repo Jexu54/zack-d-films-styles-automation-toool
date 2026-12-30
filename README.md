@@ -17,3 +17,5 @@ The 3D code is adapted from an MIT-licensed animation kit (`engine/LICENSE`).
 1. Open the **Actions** tab, choose **Make video**, then **Run workflow**, pick a video and press the green button.
 2. Wait for the green tick (it can take up to an hour).
 3. Open **Releases** > **My videos** and click the .mp4 to download it.
+
+It also makes one new video by itself every day (about 8:30 AM India time) until all of them are made.

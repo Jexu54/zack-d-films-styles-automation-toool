@@ -1,6 +1,8 @@
 name: Make video
 
 on:
+  schedule:
+    - cron: '0 3 * * *'   # every day, 8:30 AM India time
   workflow_dispatch:
     inputs:
       video:
@@ -24,22 +26,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      VIDEO: ${{ inputs.video || 'plate-sword' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Pick the video
+        env:
+          CHOSEN: ${{ inputs.video }}
+        run: |
+          if [ -z "$CHOSEN" ]; then
+            # daily run: the first one that is not on the Releases page yet
+            made=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/videos" --jq '.assets[].name' 2>/dev/null) || made=""
+            for id in $(jq -r '.[].id' matchups.json); do
+              if ! grep -qxF "$id.mp4" <<< "$made"; then CHOSEN="$id"; break; fi
+            done
+          fi
+          if [ -z "$CHOSEN" ]; then echo "All videos are already made."; fi
+          echo "VIDEO=$CHOSEN" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
+        if: env.VIDEO != ''
         with:
           node-version: 22
       - name: Get the tools
+        if: env.VIDEO != ''
         run: cd cloud && npm install --no-save --no-audit --no-fund playwright@1.49.1
       - name: Get ffmpeg
+        if: env.VIDEO != ''
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Make the video
+        if: env.VIDEO != ''
         run: node cloud/make.mjs "$VIDEO" raw.mp4
       - name: Convert the sound for phones
+        if: env.VIDEO != ''
         run: ffmpeg -v error -i raw.mp4 -c:v copy -c:a aac -b:a 160k -movflags +faststart "$VIDEO.mp4"
       - name: Put it on the Releases page
+        if: env.VIDEO != ''
         run: |
           gh release view videos >/dev/null 2>&1 || gh release create videos --title "My videos" --notes "Finished videos. Click a file to download it."
           gh release upload videos "$VIDEO.mp4" --clobber
