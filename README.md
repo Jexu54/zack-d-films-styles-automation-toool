@@ -12,3 +12,8 @@ Nothing to install.
 armor: plate or chainmail. weapon: sword, mace, arrow, bullet. outcome: stops, bruise or through.
 
 The 3D code is adapted from an MIT-licensed animation kit (`engine/LICENSE`).
+
+## Make a video without using your PC
+1. Open the **Actions** tab, choose **Make video**, then **Run workflow**, pick a video and press the green button.
+2. Wait for the green tick (it can take up to an hour).
+3. Open **Releases** > **My videos** and click the .mp4 to download it.

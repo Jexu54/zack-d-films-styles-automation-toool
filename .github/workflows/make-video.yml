@@ -1,0 +1,43 @@
+name: Make video
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: Which video
+        type: choice
+        options:
+          - plate-sword
+          - plate-mace
+          - plate-arrow
+          - plate-bullet
+          - mail-sword
+          - mail-mace
+          - mail-arrow
+          - mail-bullet
+
+permissions:
+  contents: write
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      VIDEO: ${{ inputs.video || 'plate-sword' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the tools
+        run: cd cloud && npm install --no-save --no-audit --no-fund playwright@1.49.1
+      - name: Make the video
+        run: node cloud/make.mjs "$VIDEO" raw.mp4
+      - name: Convert the sound for phones
+        run: ffmpeg -v error -i raw.mp4 -c:v copy -c:a aac -b:a 160k -movflags +faststart "$VIDEO.mp4"
+      - name: Put it on the Releases page
+        run: |
+          gh release view videos >/dev/null 2>&1 || gh release create videos --title "My videos" --notes "Finished videos. Click a file to download it."
+          gh release upload videos "$VIDEO.mp4" --clobber
