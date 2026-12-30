@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const say = (s) => { $('status').textContent = s; };
-const W = 1080, H = 1920, FPS = 30, RATE = 48000, VOICE = 'am_michael', SPEED = 1.1;
+let W, H, FPS, scale;
+const RATE = 48000, VOICE = 'am_michael', SPEED = 1.1;
 let matchups, stage, muxLib, tts, url;
 
 // yield without the slow-down that timers get in background tabs
@@ -76,25 +77,31 @@ async function encode(job) {
   venc.configure(codecs.video);
   aenc.configure(codecs.audio);
 
+  stage.setQuality(scale);
   const view = $('view'), g = view.getContext('2d');
-  view.hidden = false;
+  view.width = W; view.height = H; view.hidden = false;
   stage.load(job);
   const frames = Math.floor(job.duration * FPS);
+  const started = performance.now();
   for (let n = 0; n < frames; n++) {
     if (failed) throw failed;
     const t = n / FPS;
     g.drawImage(stage.renderAt(t), 0, 0, W, H);
     const cap = job.captions.filter((c) => t >= c[0]).pop();
     if (cap) {
-      g.font = "700 69px Cap, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'top';
-      g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(0,0,0,.55)';
-      g.strokeText(cap[1], W / 2, 1452); g.fillStyle = '#fff'; g.fillText(cap[1], W / 2, 1452);
+      g.font = `700 ${Math.round(W * 0.064)}px Cap, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.lineJoin = 'round'; g.lineWidth = W * 0.0065; g.strokeStyle = 'rgba(0,0,0,.55)';
+      g.strokeText(cap[1], W / 2, H * 0.756); g.fillStyle = '#fff'; g.fillText(cap[1], W / 2, H * 0.756);
     }
     const frame = new VideoFrame(view, { timestamp: Math.round(t * 1e6), duration: Math.round(1e6 / FPS) });
     venc.encode(frame, { keyFrame: n % (FPS * 2) === 0 });
     frame.close();
     while (venc.encodeQueueSize > 4) await pause();
-    if (n % 5 === 0) { say(`Drawing ${Math.round(100 * n / frames)}%`); await pause(); }
+    if (n % 5 === 0) {
+      const left = n > 30 ? Math.ceil((performance.now() - started) / n * (frames - n) / 60000) : 0;
+      say(`Drawing ${Math.round(100 * n / frames)}%` + (left ? `, about ${left} min left` : ''));
+      await pause();
+    }
   }
   for (let i = 0; i < job.pcm.length; i += RATE) {
     const chunk = job.pcm.slice(i, i + RATE);
@@ -111,7 +118,8 @@ async function encode(job) {
 
 $('make').onclick = async () => {
   const m = matchups.find((x) => x.id === $('pick').value);
-  $('make').disabled = $('pick').disabled = true;
+  [W, H, FPS, scale] = $('quality').value === 'fast' ? [720, 1280, 24, 0.75] : [1080, 1920, 30, 1];
+  $('make').disabled = $('pick').disabled = $('quality').disabled = true;
   for (const id of ['result', 'save', 'caption']) $(id).hidden = true;
   try {
     await pickCodecs();
@@ -128,7 +136,7 @@ $('make').onclick = async () => {
     $('view').hidden = true;
     say('Error: ' + (e.message || e));
   }
-  $('make').disabled = $('pick').disabled = false;
+  $('make').disabled = $('pick').disabled = $('quality').disabled = false;
 };
 
 try {

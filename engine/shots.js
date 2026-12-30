@@ -56,7 +56,7 @@ function aim(obj, hit, back) {
 const red = (rp, man, hit) => { rp.material.uniforms.uCenter.value.copy(man.armor.plate.worldToLocal(hit.clone())); return rp.material.uniforms; };
 
 // 1. hook: attacker and target
-function hook({ makeStage, len }) {
+function hook({ makeStage, len, v }) {
   const { scene, man, hit } = target(makeStage, { shadowSize: 4 });
   let act = () => {};
   if (weapon === 'bullet') {
@@ -91,25 +91,28 @@ function hook({ makeStage, len }) {
   return { scene, camera: c, update(t) {
     pose(man, t); act(t);
     const k = easeInOut(range(t, 0, len));
-    place(c, [lerp(-0.7, -0.35, k), lerp(1.25, 1.2, k), lerp(4.6, 3.8, k)], [0, 1.05, 0.4]);
+    if (v) place(c, [lerp(1.6, 1.1, k), lerp(1.6, 1.45, k), lerp(4.2, 3.7, k)], [0, 1.1, 0.3]);
+    else place(c, [lerp(-0.7, -0.35, k), lerp(1.25, 1.2, k), lerp(4.6, 3.8, k)], [0, 1.05, 0.4]);
     return { dof: { focus: 4, aperture: 0.001, maxblur: 0.005 } };
   } };
 }
 
 // 2. the armour: slow orbit
-function inspect({ makeStage, len }) {
+function inspect({ makeStage, len, v }) {
   const { scene, man } = target(makeStage, { sunDir: [-3, 5, 5] });
   const c = cam(34);
   return { scene, camera: c, update(t) {
     pose(man, t);
     const a = lerp(-0.6, 0.5, easeInOut(range(t, 0, len)));
-    place(c, [Math.sin(a) * 1.45, 1.4, Math.cos(a) * 1.45], [0, 1.28, 0]);
+    const k = easeInOut(range(t, 0, len));
+    if (v) place(c, [lerp(0.55, 0.3, k), lerp(1.05, 1.5, k), 0.95], [0, lerp(1.1, 1.38, k), 0.1]);
+    else place(c, [Math.sin(a) * 1.45, 1.4, Math.cos(a) * 1.45], [0, 1.28, 0]);
     return { dof: { focus: 1.35, aperture: 0.006, maxblur: 0.008 }, bloom: 0.45 };
   } };
 }
 
 // 3. slow-motion approach
-function approach({ makeStage, len }) {
+function approach({ makeStage, len, v }) {
   const { scene, man, hit } = target(makeStage);
   const s = striker(); scene.add(s);
   const small = weapon === 'bullet';
@@ -122,7 +125,7 @@ function approach({ makeStage, len }) {
     aim(s, hit, back);
     glow.position.copy(s.position); glow.material.opacity = 0.35;
     const look = hit.clone().addScaledVector(DIR, -(small ? back : (back + 0.25) * 0.5));
-    const D = small ? 0.65 : 2.5 + back;
+    const D = (small ? 0.65 : 2.5 + back) * (v ? 0.75 : 1);
     const view = SIDE.clone().multiplyScalar(0.8).addScaledVector(DIR, -0.6).normalize(); // a little behind the weapon
     const cp = look.clone().addScaledVector(view, D).add(V(0, D * 0.1, 0));
     place(c, [cp.x, cp.y, cp.z], [look.x, look.y, look.z]);
@@ -155,7 +158,7 @@ function impactFx(scene, man, hit) {
 }
 
 // 4. impact
-function impact({ makeStage, len }) {
+function impact({ makeStage, len, v }) {
   const { scene, man, hit } = target(makeStage);
   const fx = impactFx(scene, man, hit);
   const c = cam(34);
@@ -166,13 +169,14 @@ function impact({ makeStage, len }) {
     fx(it);
     const sh = shake(t, it > 0 ? 3 * Math.exp(-it * 3) + 0.4 : 0.4, 5);
     const look = hit.clone().addScaledVector(DIR, -0.12), cp = look.clone().addScaledVector(SIDE, 2.0);
-    place(c, [cp.x + sh[0], cp.y + 0.15 + sh[1], cp.z], [look.x, look.y, look.z]);
+    if (v) place(c, [0.55 + sh[0], 1.55 + sh[1], 1.9], [0.05, 1.33, 0.1]);
+    else place(c, [cp.x + sh[0], cp.y + 0.15 + sh[1], cp.z], [look.x, look.y, look.z]);
     return { dof: { focus: c.position.distanceTo(hit), aperture: 0.004, maxblur: 0.01 }, bloom: 0.5 };
   } };
 }
 
 // 5. why: close on the chest while the force spreads
-function mechanism({ makeStage, len }) {
+function mechanism({ makeStage, len, v }) {
   const { scene, man, hit } = target(makeStage, { sunDir: [-3, 5, 5] });
   const rp = rippleOverlay(man.armor.plate);
   const s = outcome === 'through' ? striker() : null;
@@ -187,31 +191,34 @@ function mechanism({ makeStage, len }) {
     u.uRadius.value = 0.04 + easeOut(k) * (outcome === 'bruise' ? 0.45 : outcome === 'through' ? 0.09 : 0.3);
     u.uBlot.value = outcome === 'bruise' ? 0.7 * smooth(range(k, 0.4, 0.9)) : 0;
     const a = lerp(-0.5, -0.2, k), R = lerp(1.05, 0.85, k);
-    place(c, [Math.sin(a) * R, 1.42, Math.cos(a) * R], [0.03, 1.32, 0.05]);
+    place(c, [Math.sin(v ? -a : a) * R * (v ? 1.5 : 1), v ? 1.55 : 1.42, Math.cos(a) * R * (v ? 1.5 : 1)], [0.03, 1.32, 0.05]);
     return { dof: { focus: c.position.distanceTo(hit), aperture: 0.007, maxblur: 0.01 }, bloom: 0.5 };
   } };
 }
 
 // 6. payoff: how he feels about it
-function payoff({ makeStage, len }) {
+function payoff({ makeStage, len, v }) {
   const { scene, man, hit } = target(makeStage);
-  if (outcome === 'through') { const s = striker(); scene.add(s); aim(s, hit, -0.06); }
+  if (!v && outcome === 'through') { const s = striker(); scene.add(s); aim(s, hit, -0.06); }
   const c = cam(34);
   return { scene, camera: c, update(t) {
-    pose(man, t, outcome === 'stops' ? 0 : smooth(range(t, 0, 0.6)));
-    if (outcome === 'stops') { const k = smooth(range(t, 0.2, 0.8)); man.setPose({ ...STAND, rSh: [-0.9 * k, 0, -0.3], rEl: [-1.7 * k, 0, 0], head: [-0.05, 0, 0.1 * k] }); }
+    pose(man, t, v || outcome === 'stops' ? 0 : smooth(range(t, 0, 0.6)));
+    if (!v && outcome === 'stops') { const k = smooth(range(t, 0.2, 0.8)); man.setPose({ ...STAND, rSh: [-0.9 * k, 0, -0.3], rEl: [-1.7 * k, 0, 0], head: [-0.05, 0, 0.1 * k] }); }
     const k = easeInOut(range(t, 0, len));
-    place(c, [-0.3, 1.5, lerp(2.7, 2.1, k)], [0, 1.35, 0]);
+    if (v) { const a = lerp(-0.5, 0.4, k); place(c, [Math.sin(a) * 3.6, 1.45, Math.cos(a) * 3.6], [0, 1.1, 0]); }
+    else place(c, [-0.3, 1.5, lerp(2.7, 2.1, k)], [0, 1.35, 0]);
     return { dof: { focus: 2.3, aperture: 0.002, maxblur: 0.006 } };
   } };
 }
 
-const builders = [hook, inspect, approach, impact, mechanism, payoff];
+// one [shot, camera variant] per script line
+const SEQUENCE = [[hook, 0], [inspect, 0], [inspect, 1], [hook, 1], [payoff, 1], [approach, 0], [approach, 1],
+  [impact, 0], [mechanism, 0], [mechanism, 1], [impact, 1], [approach, 0], [inspect, 0], [payoff, 0]];
 export function setJob(job) {
   ({ armor, weapon, outcome } = job);
   DURATION = job.duration; CAPTIONS = job.captions;
   SHOTS = job.lines.map((l, i) => ({
     start: l.start, end: l.end,
-    build: (ctx) => builders[i]({ ...ctx, len: l.end - l.start }),
+    build: (ctx) => { const [shot, v] = SEQUENCE[i % SEQUENCE.length]; return shot({ ...ctx, v, len: l.end - l.start }); },
   }));
 }

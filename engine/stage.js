@@ -108,6 +108,9 @@ function getShot(i) {
   return built.get(i);
 }
 
+// 1 = draw at 720x1280, lower is faster and softer
+export function setQuality(k) { renderer.setPixelRatio(k); composer.setPixelRatio(k); }
+
 export function load(job) {
   for (const s of built.values()) s.scene.traverse(o => o.geometry?.dispose());
   built.clear();
