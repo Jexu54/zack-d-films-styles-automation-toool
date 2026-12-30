@@ -1,0 +1,122 @@
+[
+ {
+  "id": "plate-sword",
+  "armor": "plate",
+  "weapon": "sword",
+  "outcome": "stops",
+  "title": "Could plate armor stop a sword?",
+  "lines": [
+   "If you swung a sword at plate armor, what happens?",
+   "Some think a sharp blade cuts right through.",
+   "But watch it come in.",
+   "The curved steel turns the edge aside.",
+   "The blow glances off and spreads across the chest.",
+   "So knights had to aim for the gaps."
+  ]
+ },
+ {
+  "id": "plate-mace",
+  "armor": "plate",
+  "weapon": "mace",
+  "outcome": "bruise",
+  "title": "Could plate armor stop a mace?",
+  "lines": [
+   "If a mace hit plate armor, would you feel it?",
+   "The steel looks like it can take anything.",
+   "But a mace does not need to cut.",
+   "The plate may hold, but the force goes through.",
+   "It spreads into padding, muscle and bone.",
+   "So solid armor can still leave you badly hurt."
+  ]
+ },
+ {
+  "id": "plate-arrow",
+  "armor": "plate",
+  "weapon": "arrow",
+  "outcome": "stops",
+  "title": "Could plate armor stop an arrow?",
+  "lines": [
+   "If an arrow hit good plate armor, would it get through?",
+   "Movies make it look easy.",
+   "But thick hardened steel is very different.",
+   "At most angles the arrow skids or shatters.",
+   "The curve sends much of the energy away.",
+   "Thin or poor plate, though, could still fail."
+  ]
+ },
+ {
+  "id": "plate-bullet",
+  "armor": "plate",
+  "weapon": "bullet",
+  "outcome": "through",
+  "title": "Could plate armor stop a rifle bullet?",
+  "lines": [
+   "Could a knight's armor stop a modern rifle bullet?",
+   "It is solid steel, so some people say yes.",
+   "But a rifle bullet is extremely fast.",
+   "It punches straight through the breastplate.",
+   "All that energy lands on one tiny spot.",
+   "So old armor is no match for a modern rifle."
+  ]
+ },
+ {
+  "id": "mail-sword",
+  "armor": "chainmail",
+  "weapon": "sword",
+  "outcome": "stops",
+  "title": "Could chain mail stop a sword?",
+  "lines": [
+   "If a sword slashed your chain mail, would you be cut?",
+   "Those little rings look easy to break.",
+   "But they are linked in every direction.",
+   "The edge catches and the rings share the load.",
+   "That stops the cut, but you still feel the hit.",
+   "So mail was great against slashes."
+  ]
+ },
+ {
+  "id": "mail-mace",
+  "armor": "chainmail",
+  "weapon": "mace",
+  "outcome": "bruise",
+  "title": "Could chain mail stop a mace?",
+  "lines": [
+   "Could chain mail protect you from a mace?",
+   "It stops blades, so it should stop this too.",
+   "But mail is soft and bends.",
+   "The head drives the rings straight into you.",
+   "Almost all of the force goes into your body.",
+   "That is why padding underneath mattered so much."
+  ]
+ },
+ {
+  "id": "mail-arrow",
+  "armor": "chainmail",
+  "weapon": "arrow",
+  "outcome": "through",
+  "title": "Could chain mail stop an arrow?",
+  "lines": [
+   "Could chain mail stop an arrow from a war bow?",
+   "It can handle weaker arrows fairly well.",
+   "But a narrow armor piercing point is different.",
+   "At close range it can burst a ring open.",
+   "All the force sits on one tiny tip.",
+   "So mail alone was not always enough."
+  ]
+ },
+ {
+  "id": "mail-bullet",
+  "armor": "chainmail",
+  "weapon": "bullet",
+  "outcome": "through",
+  "title": "Could chain mail stop a bullet?",
+  "lines": [
+   "If you shot a bullet at chain mail, what happens?",
+   "The metal rings might seem like a shield.",
+   "But a bullet is far faster than any blade.",
+   "It snaps the rings and keeps going.",
+   "Broken bits of metal can make things even worse.",
+   "So chain mail will not stop a bullet."
+  ]
+ }
+]

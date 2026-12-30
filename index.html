@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts Maker</title>
+<style>
+  body { margin: 0; background: #0f1420; color: #eef; font: 16px system-ui, sans-serif; }
+  main { max-width: 420px; margin: 0 auto; padding: 20px; }
+  select, button, textarea, a.btn { width: 100%; box-sizing: border-box; font: inherit; padding: 12px; border-radius: 10px; border: 0; margin: 6px 0; }
+  button, a.btn { background: #3b82f6; color: #fff; font-weight: 700; cursor: pointer; display: block; text-align: center; text-decoration: none; }
+  button:disabled { opacity: .5; cursor: wait; }
+  canvas, video { width: 100%; border-radius: 12px; background: #000; margin-top: 8px; }
+  [hidden] { display: none !important; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/",
+  "mp4-muxer": "https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs",
+  "kokoro-js": "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js"
+} }
+</script>
+</head>
+<body>
+<main>
+  <h1>Shorts Maker</h1>
+  <select id="pick"></select>
+  <button id="make" disabled>Make video</button>
+  <p id="status">Loading...</p>
+  <canvas id="view" width="1080" height="1920" hidden></canvas>
+  <video id="result" controls playsinline hidden></video>
+  <a id="save" class="btn" hidden>Download video</a>
+  <textarea id="caption" rows="3" readonly hidden></textarea>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
