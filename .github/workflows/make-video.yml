@@ -1,6 +1,8 @@
 name: Make video
 
 on:
+  push:
+    branches: [test-run]
   workflow_dispatch:
     inputs:
       video:
