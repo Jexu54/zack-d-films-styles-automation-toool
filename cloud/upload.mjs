@@ -7,9 +7,8 @@ const [platform, id, file] = process.argv.slice(2);
 const list = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '..', 'matchups.json'), 'utf8'));
 const video = list.find((v) => v.id === id);
 if (!video) throw new Error(`No video called ${id} in matchups.json`);
-// AI videos reuse the title of the video they copy, so use their own opening question
-const title = (id.startsWith('ai-') ? video.lines[0] : video.title).slice(0, 100);
-const caption = `${title}\n\n#shorts #history #armor`;
+const title = video.title.slice(0, 100);
+const caption = `${title}\n\n#shorts ${video.scenes ? '#facts #science' : '#history #armor'}`;
 
 async function call(url, options) {
   const res = await fetch(url, options);

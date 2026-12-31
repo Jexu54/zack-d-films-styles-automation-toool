@@ -128,7 +128,7 @@ $('make').onclick = async () => {
     if (url) URL.revokeObjectURL(url);
     url = URL.createObjectURL(blob);
     $('result').src = url; $('save').href = url; $('save').download = `${m.id}.mp4`;
-    $('caption').value = `${m.title} #shorts #history #didyouknow`;
+    $('caption').value = `${m.title} #shorts #didyouknow`;
     for (const id of ['result', 'save', 'caption']) $(id).hidden = false;
     say('Done. Watch it, then download and post it.');
   } catch (e) {

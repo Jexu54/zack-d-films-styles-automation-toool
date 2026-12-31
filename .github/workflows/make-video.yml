@@ -39,16 +39,18 @@ jobs:
           CHOSEN: ${{ inputs.video }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
+          # scheduled run: the AI invents a new topic. Without a key, make the written ones.
+          if [ -z "$CHOSEN" ] && [ -n "$GROQ_API_KEY" ]; then CHOSEN=ai-new; fi
           if [ -z "$CHOSEN" ]; then
-            # scheduled run: the first one that is not on the Releases page yet
             made=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/videos" --jq '.assets[].name' 2>/dev/null) || made=""
             for id in $(jq -r '.[].id' matchups.json); do
               if ! grep -qxF "$id.mp4" <<< "$made"; then CHOSEN="$id"; break; fi
             done
           fi
-          # all written ones are made: let the AI write a new one
-          if [ -z "$CHOSEN" ] && [ -n "$GROQ_API_KEY" ]; then CHOSEN=ai-new; fi
-          if [ "$CHOSEN" = "ai-new" ]; then CHOSEN=$(node cloud/write.mjs); fi
+          if [ "$CHOSEN" = "ai-new" ]; then
+            export PAST_TITLES=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=12" --jq '.[].assets | sort_by(.created_at) | reverse | .[].label // empty')
+            CHOSEN=$(node cloud/write.mjs)
+          fi
           if [ -z "$CHOSEN" ]; then echo "All videos are already made."; fi
           echo "VIDEO=$CHOSEN" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
@@ -74,7 +76,8 @@ jobs:
           tag=videos
           [[ "$VIDEO" == ai-* ]] && tag="videos-$(date +%Y-%m)"
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "My videos ($tag)" --notes "Finished videos. Click a file to download it."
-          gh release upload "$tag" "$VIDEO.mp4" --clobber
+          title=$(jq -r --arg id "$VIDEO" '.[] | select(.id == $id) | .title' matchups.json)
+          gh release upload "$tag" "$VIDEO.mp4#$title" --clobber
       - name: Post to YouTube
         if: env.VIDEO != ''
         env:

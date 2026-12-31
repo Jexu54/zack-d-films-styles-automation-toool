@@ -1,7 +1,8 @@
-// One video format: "Could <armor> stop <weapon>?" Everything is driven by engine/job.json (written by make.py).
+// Armor format: "Could <armor> stop <weapon>?" Everything is driven by engine/job.json (written by make.py).
 import * as THREE from 'three';
 import { makeHuman } from './human.js';
 import { gunArm, bullet, sword, mace, arrow, bow, glowSprite, sparks, rippleOverlay } from './props.js';
+import { genericShot } from './generic.js';
 import { kf, lerp, smooth, easeOut, easeIn, easeInOut, range, V, cam, place, shake, ikArm } from './anim.js';
 
 // set by setJob() before drawing: which armour, weapon and ending, plus voice timings
@@ -219,6 +220,11 @@ export function setJob(job) {
   DURATION = job.duration; CAPTIONS = job.captions;
   SHOTS = job.lines.map((l, i) => ({
     start: l.start, end: l.end,
-    build: (ctx) => { const [shot, v] = SEQUENCE[i % SEQUENCE.length]; return shot({ ...ctx, v, len: l.end - l.start }); },
+    build: (ctx) => {
+      const len = l.end - l.start;
+      if (job.scenes) return genericShot(job.scenes[i] || {}, job.models || {}, i)({ ...ctx, len });
+      const [shot, v] = SEQUENCE[i % SEQUENCE.length];
+      return shot({ ...ctx, v, len });
+    },
   }));
 }

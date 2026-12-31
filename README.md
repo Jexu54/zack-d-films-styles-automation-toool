@@ -22,8 +22,8 @@ It opens in its own window and lists the videos the auto maker finished.
 2. Wait for the green tick (it can take up to an hour).
 3. Open **Releases** > **My videos** and click the .mp4 to download it.
 
-It also makes a video by itself every 4 hours until all of them are made.
-After that it keeps going with AI scripts, if the key below is added.
+Every 4 hours it also makes a video by itself. With the key below, the AI invents a new topic,
+script and simple 3D scenes each time. Without it, it works through the 8 written videos.
 
 ## AI scripts (Groq, free)
 1. **Settings** > **Secrets and variables** > **Actions** > **New repository secret**.
