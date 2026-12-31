@@ -19,3 +19,11 @@ The 3D code is adapted from an MIT-licensed animation kit (`engine/LICENSE`).
 3. Open **Releases** > **My videos** and click the .mp4 to download it.
 
 It also makes one new video by itself every day (about 8:30 AM India time) until all of them are made.
+After that it keeps going with AI scripts, if the key below is added.
+
+## AI scripts (Groq, free)
+1. **Settings** > **Secrets and variables** > **Actions** > **New repository secret**.
+2. Name: `GROQ_API_KEY`. Secret: your Groq key. Never put the key in a file.
+3. **Actions** > **Make video** > **Run workflow** > pick `ai-new`.
+
+Read or watch an AI video before posting it, because the AI can get facts wrong.
