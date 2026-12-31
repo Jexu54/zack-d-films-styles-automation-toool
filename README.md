@@ -6,7 +6,7 @@ Nothing to install.
 1. Open the page in Chrome or Edge on a PC.
 2. Pick a video and press **Make video**. The first time also downloads the voice.
 3. Keep the tab open until it says Done, then press **Download video**.
-4. Post it to YouTube, TikTok and Instagram yourself.
+4. Post it yourself, or let the Actions run post it (see Auto posting).
 
 `matchups.json` holds the 8 scripts. Each has 14 lines, one per shot.
 armor: plate or chainmail. weapon: sword, mace, arrow, bullet. outcome: stops, bruise or through.
@@ -18,7 +18,7 @@ The 3D code is adapted from an MIT-licensed animation kit (`engine/LICENSE`).
 2. Wait for the green tick (it can take up to an hour).
 3. Open **Releases** > **My videos** and click the .mp4 to download it.
 
-It also makes one new video by itself every day (about 8:30 AM India time) until all of them are made.
+It also makes a video by itself every 4 hours until all of them are made.
 After that it keeps going with AI scripts, if the key below is added.
 
 ## AI scripts (Groq, free)
@@ -27,3 +27,19 @@ After that it keeps going with AI scripts, if the key below is added.
 3. **Actions** > **Make video** > **Run workflow** > pick `ai-new`.
 
 Read or watch an AI video before posting it, because the AI can get facts wrong.
+
+## Auto posting
+Add these under **Settings** > **Secrets and variables** > **Actions**. A platform with no secrets is skipped.
+
+**YouTube:** `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`
+1. In Google Cloud, enable **YouTube Data API v3** and make an OAuth client of type **Web application**
+   with redirect URI `https://developers.google.com/oauthplayground`.
+2. Set the OAuth consent screen to **In production**. In Testing, the refresh token dies after 7 days.
+3. In the OAuth Playground, open the gear, tick **Use your own OAuth credentials**, authorize the scope
+   `https://www.googleapis.com/auth/youtube.upload`, and copy the refresh token.
+
+Until your Google project passes the YouTube API audit, every upload is locked as private.
+
+**Instagram:** `IG_USER_ID`, `IG_ACCESS_TOKEN`
+You need a professional Instagram account linked to a Facebook Page, and a Meta app with Facebook Login for Business.
+Use the Page access token made from a long-lived user token, with `instagram_basic` and `instagram_content_publish`.

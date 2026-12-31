@@ -2,7 +2,7 @@ name: Make video
 
 on:
   schedule:
-    - cron: '0 3 * * *'   # every day, 8:30 AM India time
+    - cron: '17 */4 * * *'   # 6 videos a day, every 4 hours
   workflow_dispatch:
     inputs:
       video:
@@ -22,6 +22,10 @@ on:
 permissions:
   contents: write
 
+# one at a time, so two runs never make the same video
+concurrency:
+  group: make-video
+
 jobs:
   make:
     runs-on: ubuntu-latest
@@ -36,7 +40,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           if [ -z "$CHOSEN" ]; then
-            # daily run: the first one that is not on the Releases page yet
+            # scheduled run: the first one that is not on the Releases page yet
             made=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/videos" --jq '.assets[].name' 2>/dev/null) || made=""
             for id in $(jq -r '.[].id' matchups.json); do
               if ! grep -qxF "$id.mp4" <<< "$made"; then CHOSEN="$id"; break; fi
@@ -66,5 +70,21 @@ jobs:
       - name: Put it on the Releases page
         if: env.VIDEO != ''
         run: |
-          gh release view videos >/dev/null 2>&1 || gh release create videos --title "My videos" --notes "Finished videos. Click a file to download it."
-          gh release upload videos "$VIDEO.mp4" --clobber
+          # AI videos go in a release per month: one release holds at most 1000 files
+          tag=videos
+          [[ "$VIDEO" == ai-* ]] && tag="videos-$(date +%Y-%m)"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "My videos ($tag)" --notes "Finished videos. Click a file to download it."
+          gh release upload "$tag" "$VIDEO.mp4" --clobber
+      - name: Post to YouTube
+        if: env.VIDEO != ''
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node cloud/upload.mjs youtube "$VIDEO" "$VIDEO.mp4"
+      - name: Post to Instagram
+        if: ${{ !cancelled() && env.VIDEO != '' }}
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: test ! -f "$VIDEO.mp4" || node cloud/upload.mjs instagram "$VIDEO" "$VIDEO.mp4"
