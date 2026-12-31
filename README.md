@@ -13,6 +13,10 @@ armor: plate or chainmail. weapon: sword, mace, arrow, bullet. outcome: stops, b
 
 The 3D code is adapted from an MIT-licensed animation kit (`engine/LICENSE`).
 
+## Install it as an app
+Open the page in Chrome or Edge and press the install icon in the address bar.
+It opens in its own window and lists the videos the auto maker finished.
+
 ## Make a video without using your PC
 1. Open the **Actions** tab, choose **Make video**, then **Run workflow**, pick a video and press the green button.
 2. Wait for the green tick (it can take up to an hour).
